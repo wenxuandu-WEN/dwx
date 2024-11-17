@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: adc1d441e87d6094e9588011563ada95, type: 3}
+  m_Name: NameGenerationData
+  m_EditorClassIdentifier: 
+  FirstWordList:
+  - "\u78A7\u773C"
+  - "\u7EA2\u8896"
+  - "\u5BD2\u5251"
+  - "\u4E4C\u591C"
+  - "\u94C1\u8863"
+  - "\u9501\u9B42"
+  - "\u72EC\u5F71"
+  - "\u98DE\u7FBD"
+  - "\u65AD\u98CE"
+  - "\u4E91\u68A6"
+  - "\u96EA\u5CF0"
+  - "\u72FC\u70DF"
+  - "\u82CD\u7A79"
+  - "\u9F99\u541F"
+  - "\u9690\u6708"
+  - "\u5251\u5FC3"
+  - "\u6D41\u4E91"
+  - "\u6D41\u661F"
+  - "\u94F6\u97AD"
+  - "\u9B3C\u5F71"
+  SecondWordList:
+  - "\u5200\u5BA2"
+  - "\u5251\u4FA0"
+  - "\u6D6A\u5B50"
+  - "\u884C\u8005"
+  - "\u5C04\u624B"
+  - "\u6B66\u5E08"
+  - "\u9A91\u58EB"
+  - "\u821E\u8005"
+  - "\u795E\u5077"
+  - "\u6CFC\u76AE"
+  - "\u5927\u4FA0"
+  - "\u5C11\u6797"
+  - "\u7EA2\u989C"
+  - "\u8700\u5C71"
+  - "\u9F99\u738B"
+  - "\u591C\u732B"
+  - "\u8840\u624B"
+  - "\u534E\u5C71"
+  - "\u94C1\u8E44"
+  - "\u94C1\u8E44"

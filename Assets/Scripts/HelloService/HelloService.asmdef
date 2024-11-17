@@ -1,0 +1,19 @@
+{
+    "name": "HelloService",
+    "rootNamespace": "",
+    "references": [
+        "GUID:5195da5d66b34e94af6b5ae8bebacbdd",
+        "GUID:65753b4018ebb4a9bbea17491706dcd8",
+        "GUID:59b3bd604d0445f583783872c3e648fc",
+        "GUID:b63cf176f6505416999c2a31a6b021f6"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

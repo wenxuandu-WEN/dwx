@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce0e387261ddc34ba81ca7f2f1f7f73, type: 3}
+  m_Name: Readme
+  m_EditorClassIdentifier: 
+  icon: {fileID: 2800000, guid: 240734f1e1c8daa4b9bd0593e767fb3f, type: 3}
+  title: 'Boss Room: UOS Sync & Hello Demo'
+  sections:
+  - heading: Boss Room
+    text: Boss Room 示例是一款多人合作游戏，使用 UOS Sync Relay 提供联机服务、UOS Hello提供联机语音服务。
+    linkText: 
+    url: 
+  - heading: 
+    text: 在这个冒险世界中，你可以创建自己的冒险队伍，或是加入现有的冒险队伍。如果你不希望陌生人加入，还可以为队伍设置暗号！
+    linkText: 
+    url: 
+  - heading: 开启 UOS Sync Relay服务
+    text: 你需要先设置好 UOS Sync 才能提供联机服务。
+    linkText:  灵活、高效的游戏数据同步服务，让您轻松构建多人联机互动场景。
+    url: https://uos.unity.cn/product/sync
+  - heading: 开启 UOS Hello服务
+    text: 你需要开启UOS Hello后才能正常使用语音功能。
+    linkText:  低延时、高品质、覆盖全球的游戏内置语音服务，让您的多人联机游戏噪起来！
+    url: https://uos.unity.cn/product/hello
+  loadedLayout: 1

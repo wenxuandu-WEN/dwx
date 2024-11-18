@@ -217,7 +217,7 @@ namespace Unity.BossRoom.HelloService
                     Debug.Log($"EnableSpatialAudio ## ret:{ret}");
                 }
                 isOpenSpatialAudio = true;
-                SpatialAudioEngine.SetMaxAudioRecvCount(100);
+                SpatialAudioEngine.SetMaxAudioRecvCount(10);
                 SetSpatialAudioRecvRange(ClientPrefs.GetRangeAudioDistance());
                 SetSpatialAudioBlur(ClientPrefs.GetVoiceBlur() > 0);
                 SetSpatialAudioAttenuation(ClientPrefs.GetAttenuation());

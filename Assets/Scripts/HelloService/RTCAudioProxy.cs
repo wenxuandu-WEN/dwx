@@ -25,7 +25,7 @@ namespace Unity.BossRoom.HelloService
             if (RtcEngine == null)
             {
                 await InitHelloSDK();
-                await AuthTokenManager.GenerateAccessToken(userId.ToString());
+                await AuthTokenManager.ExternalLogin(userId.ToString());
                 await CreateRTCEngine();
             }
         }
@@ -40,7 +40,7 @@ namespace Unity.BossRoom.HelloService
         {
             try
             {
-                await HelloSDK.Initialize(false);
+                await HelloSDK.InitializeAsync();
             }
             catch (HelloClientException e)
             {
@@ -136,9 +136,8 @@ namespace Unity.BossRoom.HelloService
             }
             if (!isInChannel && RtcEngine != null)
             {
-                await AuthTokenManager.GenerateAccessToken(userId.ToString());
+                await AuthTokenManager.ExternalLogin(userId.ToString());
                 await GenerateAccessToken(channelName, new HelloOptions { role = Role.Publisher });
-                Debug.Log($"access token: {accessToken}");
                 int ret = RtcEngine.JoinChannel(accessToken, channelName, "", userId);
                 isInChannel = true;
                 Debug.Log($"JoinChannel ## ret:{ret}, userId: {userId}");
@@ -172,7 +171,8 @@ namespace Unity.BossRoom.HelloService
         {
             try
             {
-                accessToken = await HelloSDK.Instance.GenerateAccessToken(channel, options);
+                var tokenInfo = await HelloSDK.Instance.GenerateAccessToken(channel, options);
+                accessToken = tokenInfo.AccessToken;
             }
             catch (HelloClientException e)
             {

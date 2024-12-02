@@ -24,7 +24,7 @@ namespace Unity.BossRoom.HelloService
         {
             if (RtcEngine == null)
             {
-                await InitHelloSDK();
+                InitHelloSDK();
                 await AuthTokenManager.ExternalLogin(userId.ToString());
                 await CreateRTCEngine();
             }
@@ -36,11 +36,11 @@ namespace Unity.BossRoom.HelloService
 
         #region Process
 
-        private async Task InitHelloSDK()
+        private void InitHelloSDK()
         {
             try
             {
-                await HelloSDK.InitializeAsync();
+                HelloSDK.Initialize();
             }
             catch (HelloClientException e)
             {

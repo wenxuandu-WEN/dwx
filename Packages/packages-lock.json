@@ -7,14 +7,14 @@
       "dependencies": {
         "com.unity.nuget.newtonsoft-json": "3.2.1"
       },
-      "hash": "3a7b58e532a1adee1024967fcaa114b613367a1f"
+      "hash": "c808ea60889959e2383c1b071c7ac2d4b8e52559"
     },
     "cn.unity.uos.hello": {
       "version": "https://e.coding.net/unitychina/uos/HelloSdk.git",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "82b0df431799ecc972b9e8055ca60e5f530eff6b"
+      "hash": "12ce1799286095a1e4f46b97cc460034d9cb6dd8"
     },
     "cn.unity.uos.launcher": {
       "version": "https://e.coding.net/unitychina/uos/UOSLauncher.git",
@@ -23,7 +23,7 @@
       "dependencies": {
         "com.unity.nuget.newtonsoft-json": "3.2.1"
       },
-      "hash": "b91136f25b77fc22764b1c24d56c919842c94142"
+      "hash": "29e45ccf734ec6a889a16e2e01f0e466758a4112"
     },
     "cn.unity.uos.sync.relay": {
       "version": "https://e.coding.net/unitychina/uos/SyncRelaySDK.git",

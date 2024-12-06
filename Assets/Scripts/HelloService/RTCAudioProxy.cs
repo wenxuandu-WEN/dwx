@@ -4,11 +4,12 @@ using Unity.UOS.Auth;
 using Unity.UOS.Hello;
 using Unity.UOS.Hello.Exception;
 using Unity.UOS.Hello.Model;
+using TokenInfo = Unity.UOS.Hello.Model.TokenInfo;
 using Unity.BossRoom.Utils;
-
 using UnityEngine;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+
 #if (UNITY_2018_3_OR_NEWER && UNITY_ANDROID)
 using UnityEngine.Android;
 #endif
@@ -19,13 +20,13 @@ namespace Unity.BossRoom.HelloService
     {
         private IRtcEngine RtcEngine;
         private string accessToken;
-        private uint userId;
+        private TokenInfo tokenInfo;
+        
         private async Task Init()
         {
             if (RtcEngine == null)
             {
                 InitHelloSDK();
-                await AuthTokenManager.ExternalLogin(userId.ToString());
                 await CreateRTCEngine();
             }
         }
@@ -129,18 +130,17 @@ namespace Unity.BossRoom.HelloService
         private bool isInChannel;
         public async void JoinChannel(uint uid, bool enableSpatialAudio)
         {
-            userId = uid;
             if (RtcEngine == null)
             {
                 await Init();
             }
             if (!isInChannel && RtcEngine != null)
             {
-                await AuthTokenManager.ExternalLogin(userId.ToString());
+                await AuthTokenManager.ExternalLogin(uid.ToString());
                 await GenerateAccessToken(channelName, new HelloOptions { role = Role.Publisher });
-                int ret = RtcEngine.JoinChannel(accessToken, channelName, "", userId);
+                int ret = RtcEngine.JoinChannel(accessToken, channelName, "", uint.Parse(tokenInfo.UserId));
                 isInChannel = true;
-                Debug.Log($"JoinChannel ## ret:{ret}, userId: {userId}");
+                Debug.Log($"JoinChannel ## ret:{ret}, userId: {tokenInfo.UserId}");
             }
             if (enableSpatialAudio)
             {
@@ -171,7 +171,7 @@ namespace Unity.BossRoom.HelloService
         {
             try
             {
-                var tokenInfo = await HelloSDK.Instance.GenerateAccessToken(channel, options);
+                tokenInfo = await HelloSDK.Instance.GenerateAccessToken(channel, options);
                 accessToken = tokenInfo.AccessToken;
             }
             catch (HelloClientException e)

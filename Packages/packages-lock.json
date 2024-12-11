@@ -26,14 +26,13 @@
       "hash": "29e45ccf734ec6a889a16e2e01f0e466758a4112"
     },
     "cn.unity.uos.sync.relay": {
-      "version": "https://e.coding.net/unitychina/uos/SyncRelaySDK.git",
+      "version": "file:cn.unity.uos.sync.relay@8009c92398",
       "depth": 0,
-      "source": "git",
+      "source": "embedded",
       "dependencies": {
         "com.unity.transport": "1.3.3",
         "com.unity.nuget.newtonsoft-json": "3.2.1"
-      },
-      "hash": "8009c92398911c8a3ac7a92a2adf974287b5fd4b"
+      }
     },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
@@ -161,14 +160,13 @@
       }
     },
     "com.unity.netcode.gameobjects": {
-      "version": "1.10.0",
+      "version": "file:com.unity.netcode.gameobjects@1.10.0",
       "depth": 0,
-      "source": "registry",
+      "source": "embedded",
       "dependencies": {
         "com.unity.nuget.mono-cecil": "1.10.1",
         "com.unity.transport": "1.4.0"
-      },
-      "url": "https://packages.unity.cn"
+      }
     },
     "com.unity.nuget.mono-cecil": {
       "version": "1.11.4",
@@ -323,7 +321,7 @@
       "url": "https://packages.unity.cn"
     },
     "com.unity.transport": {
-      "version": "1.4.1",
+      "version": "1.5.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {

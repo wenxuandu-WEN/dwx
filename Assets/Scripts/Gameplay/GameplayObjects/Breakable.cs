@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Unity.BossRoom.Gameplay.GameplayObjects
 {
-    /// <summary>
+    /// <summary> b
     /// This script handles the logic for a simple "single-shot" breakable object like a pot, or
     /// other stationary items with arbitrary amounts of HP, like spawner-portal crystals.
     /// Visualization for these objects works by swapping a "broken" prefab at the moment of breakage. The broken prefab

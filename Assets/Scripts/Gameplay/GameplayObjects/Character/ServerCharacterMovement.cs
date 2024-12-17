@@ -62,7 +62,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer)
+            if (IsServer || true)
             {
                 // Only enable server component on servers
                 enabled = true;
@@ -88,7 +88,9 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             }
 #endif
             m_MovementState = MovementState.PathFollowing;
+            Debug.Log($"测试m_NavPath是否为null {m_NavPath == null}");
             m_NavPath.SetTargetPosition(position);
+
         }
 
         public void StartForwardCharge(float speed, float duration)
@@ -185,7 +187,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             {
                 m_NavPath.Dispose();
             }
-            if (IsServer)
+            if (IsServer || true)
             {
                 // Disable server components when despawning
                 enabled = false;

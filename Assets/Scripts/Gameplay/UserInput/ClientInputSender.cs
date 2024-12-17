@@ -214,7 +214,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         void SendInput(ActionRequestData action)
         {
             ActionInputEvent?.Invoke(action);
-            m_ServerCharacter.RecvDoActionServerRPC(action);
+            m_ServerCharacter.RecvDoAction(action);
         }
 
         void FixedUpdate()
@@ -286,7 +286,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
                                 k_MaxNavMeshDistance,
                                 NavMesh.AllAreas))
                         {
-                            m_ServerCharacter.SendCharacterInputServerRpc(hit.position);
+                            m_ServerCharacter.SendCharacterInput(hit.position);
 
                             //Send our client only click request
                             ClientMoveEvent?.Invoke(hit.position);
@@ -636,7 +636,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
                 selectable = isSelectable;
             }
         }
-        
+
         public void InitializeJoyStick(Joystick joystick)
         {
             m_Joystick = joystick;

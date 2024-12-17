@@ -151,7 +151,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         public override void OnNetworkSpawn()
         {
-            if (!IsServer) { enabled = false; }
+            if (!IsServer && false) { enabled = false; }
             else
             {
                 NetLifeState.LifeState.OnValueChanged += OnLifeStateChanged;
@@ -188,8 +188,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// RPC to send inputs for this character from a client to a server.
         /// </summary>
         /// <param name="movementTarget">The position which this character should move towards.</param>
-        [ServerRpc]
-        public void SendCharacterInputServerRpc(Vector3 movementTarget)
+        public void SendCharacterInput(Vector3 movementTarget)
         {
             if (LifeState == LifeState.Alive && !m_Movement.IsPerformingForcedMovement())
             {
@@ -206,7 +205,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                 m_Movement.SetMovementTarget(movementTarget);
             }
         }
-        
+
         /// <summary>
         /// RPC to request stop move for this character from a client to a server.
         /// </summary>
@@ -222,8 +221,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// Client->Server RPC that sends a request to play an action.
         /// </summary>
         /// <param name="data">Data about which action to play and its associated details. </param>
-        [ServerRpc]
-        public void RecvDoActionServerRPC(ActionRequestData data)
+        public void RecvDoAction(ActionRequestData data)
         {
             ActionRequestData data1 = data;
             if (!GameDataSource.Instance.GetActionPrototypeByID(data1.ActionID).Config.IsFriendly)

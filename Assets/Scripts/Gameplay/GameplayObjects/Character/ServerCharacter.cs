@@ -46,21 +46,21 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         }
 
         /// Indicates how the character's movement should be depicted.
-        public NetworkVariable<MovementStatus> MovementStatus { get; } = new NetworkVariable<MovementStatus>();
+        public NetworkVariable<MovementStatus> MovementStatus { get; } = new NetworkVariable<MovementStatus>(writePerm: NetworkVariableWritePermission.Both);
 
-        public NetworkVariable<ulong> HeldNetworkObject { get; } = new NetworkVariable<ulong>();
+        public NetworkVariable<ulong> HeldNetworkObject { get; } = new NetworkVariable<ulong>(writePerm: NetworkVariableWritePermission.Both);
 
         /// <summary>
         /// Indicates whether this character is in "stealth mode" (invisible to monsters and other players).
         /// </summary>
-        public NetworkVariable<bool> IsStealthy { get; } = new NetworkVariable<bool>();
+        public NetworkVariable<bool> IsStealthy { get; } = new NetworkVariable<bool>(writePerm: NetworkVariableWritePermission.Both);
 
         public NetworkHealthState NetHealthState { get; private set; }
 
         /// <summary>
         /// The active target of this character.
         /// </summary>
-        public NetworkVariable<ulong> TargetId { get; } = new NetworkVariable<ulong>();
+        public NetworkVariable<ulong> TargetId { get; } = new NetworkVariable<ulong>(writePerm: NetworkVariableWritePermission.Both);
 
         /// <summary>
         /// Current HP. This value is populated at startup time from CharacterClass data.
@@ -151,7 +151,10 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         public override void OnNetworkSpawn()
         {
-            if (!IsServer) { enabled = false; }
+            if (!IsServer && !IsOwner)
+            {
+                enabled = false;
+            }
             else
             {
                 NetLifeState.LifeState.OnValueChanged += OnLifeStateChanged;
@@ -207,6 +210,24 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             }
         }
         
+        public void SendCharacterInputOwner(Vector3 movementTarget)
+        {
+            if (LifeState == LifeState.Alive && !m_Movement.IsPerformingForcedMovement() && IsOwner)
+            {
+                // if we're currently playing an interruptible action, interrupt it!
+                if (m_ServerActionPlayer.GetActiveActionInfo(out ActionRequestData data))
+                {
+                    if (GameDataSource.Instance.GetActionPrototypeByID(data.ActionID).Config.ActionInterruptible)
+                    {
+                        m_ServerActionPlayer.ClearActions(false);
+                    }
+                }
+
+                m_ServerActionPlayer.CancelRunningActionsByLogic(ActionLogic.Target, true); //clear target on move.
+                m_Movement.SetMovementTarget(movementTarget);
+            }
+        }
+        
         /// <summary>
         /// RPC to request stop move for this character from a client to a server.
         /// </summary>
@@ -234,6 +255,18 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
             PlayAction(ref data1);
         }
+        
+        public void RecvDoActionServerRPCOwner(ActionRequestData data)
+        {
+            ActionRequestData data1 = data;
+            if (!GameDataSource.Instance.GetActionPrototypeByID(data1.ActionID).Config.IsFriendly)
+            {
+                // notify running actions that we're using a new attack. (e.g. so Stealth can cancel itself)
+                ActionPlayer.OnGameplayActivity(Action.GameplayActivity.UsingAttackAction);
+            }
+
+            PlayAction(ref data1);
+        }
 
         // UTILITY AND SPECIAL-PURPOSE RPCs
 
@@ -242,6 +275,11 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// </summary>
         [ServerRpc]
         public void RecvStopChargingUpServerRpc()
+        {
+            m_ServerActionPlayer.OnGameplayActivity(Action.GameplayActivity.StoppedChargingUp);
+        }
+        
+        public void RecvStopChargingUpServerRpcOwner()
         {
             m_ServerActionPlayer.OnGameplayActivity(Action.GameplayActivity.StoppedChargingUp);
         }
@@ -307,6 +345,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// <param name="HP">The HP to receive. Positive value is healing. Negative is damage.  </param>
         void ReceiveHP(ServerCharacter inflicter, int HP)
         {
+            Debug.Log($"receive hp {HP}");
             //to our own effects, and modify the damage or healing as appropriate. But in this game, we just take it straight.
             if (HP > 0)
             {
@@ -388,10 +427,13 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         void Update()
         {
-            m_ServerActionPlayer.OnUpdate();
-            if (m_AIBrain != null && LifeState == LifeState.Alive && m_BrainEnabled)
+            if (IsOwner)
             {
-                m_AIBrain.Update();
+                m_ServerActionPlayer.OnUpdate();
+                if (m_AIBrain != null && LifeState == LifeState.Alive && m_BrainEnabled)
+                {
+                    m_AIBrain.Update();
+                }
             }
         }
 

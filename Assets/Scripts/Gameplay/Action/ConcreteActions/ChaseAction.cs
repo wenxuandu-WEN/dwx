@@ -18,6 +18,7 @@ namespace Unity.BossRoom.Gameplay.Actions
         /// <returns>false if the action decided it doesn't want to run after all, true otherwise. </returns>
         public override bool OnStart(ServerCharacter serverCharacter)
         {
+            Debug.Log("chase action on start");
             if (!HasValidTarget())
             {
                 Debug.Log("Failed to start ChaseAction. The target entity  wasn't submitted or doesn't exist anymore");

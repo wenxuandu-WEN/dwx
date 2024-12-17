@@ -17,6 +17,7 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnStart(ServerCharacter serverCharacter)
         {
+            Debug.Log("launch projectile action on start");
             //snap to face the direction we're firing, and then broadcast the animation, which we do immediately.
             serverCharacter.physicsWrapper.Transform.forward = Data.Direction;
 

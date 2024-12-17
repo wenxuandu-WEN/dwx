@@ -2458,6 +2458,8 @@ namespace Unity.Netcode.Components
             UseQuaternionCompression = newState.QuaternionCompression;
             UseHalfFloatPrecision = newState.UseHalfFloatPrecision;
             UseUnreliableDeltas = newState.UseUnreliableDeltas;
+            
+            Debug.Log("apply update state");
 
             if (SlerpPosition != newState.UsePositionSlerp)
             {
@@ -2526,6 +2528,9 @@ namespace Unity.Netcode.Components
                     }
                     m_TargetPosition = newTargetPosition;
                 }
+                
+                Debug.Log("apply update state - has position change");
+
                 UpdatePositionInterpolator(m_TargetPosition, sentTime);
             }
 
@@ -2621,7 +2626,8 @@ namespace Unity.Netcode.Components
         /// </summary>
         private void OnNetworkStateChanged(NetworkTransformState oldState, NetworkTransformState newState)
         {
-            if (!NetworkObject.IsSpawned || CanCommitToTransform)
+            if (!NetworkObject.IsSpawned || (CanCommitToTransform))
+            // if (!NetworkObject.IsSpawned || IsOwner)
             {
                 return;
             }
@@ -3130,6 +3136,7 @@ namespace Unity.Netcode.Components
         {
             // If not spawned or this instance has authority, exit early
             if (!IsSpawned || CanCommitToTransform)
+            // if (!IsSpawned)
             {
                 return;
             }
@@ -3165,7 +3172,8 @@ namespace Unity.Netcode.Components
         /// <returns>(<see cref="true"/> or <see cref="false"/>) where when false it runs as owner-client authoritative</returns>
         protected virtual bool OnIsServerAuthoritative()
         {
-            return true;
+            return false;
+            // return true;
         }
 
         /// <summary>
@@ -3254,6 +3262,7 @@ namespace Unity.Netcode.Components
             }
             else
             {
+                Debug.Log($"owner update transform state to {NetworkManager.ServerClientId}");
                 // Clients (owner authoritative) send messages to the server-host
                 NetworkManager.MessageManager.SendMessage(ref networkTransformMessage, networkDelivery, NetworkManager.ServerClientId);
             }

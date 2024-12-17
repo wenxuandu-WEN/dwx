@@ -13,6 +13,11 @@ namespace Unity.Netcode
         /// Only the owner and the server can read
         /// </summary>
         Owner,
+        
+        /// <summary>
+        /// for test
+        /// </summary>
+        All,
     }
 
     /// <summary>
@@ -27,6 +32,17 @@ namespace Unity.Netcode
         /// <summary>
         /// Only the owner can write
         /// </summary>
-        Owner
+        Owner,
+        
+        /// <summary>
+        /// for test
+        /// </summary>
+        Both,
+        
+        /// <summary>
+        /// for test
+        /// </summary>
+        All,
+        
     }
 }

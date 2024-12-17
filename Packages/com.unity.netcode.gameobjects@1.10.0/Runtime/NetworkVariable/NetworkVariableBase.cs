@@ -87,11 +87,14 @@ namespace Unity.Netcode
         /// <summary>
         /// The default read permissions
         /// </summary>
+        // public const NetworkVariableReadPermission DefaultReadPerm = NetworkVariableReadPermission.Everyone;
         public const NetworkVariableReadPermission DefaultReadPerm = NetworkVariableReadPermission.Everyone;
+
 
         /// <summary>
         /// The default write permissions
         /// </summary>
+        /// public const NetworkVariableWritePermission DefaultWritePerm = NetworkVariableWritePermission.Server;
         public const NetworkVariableWritePermission DefaultWritePerm = NetworkVariableWritePermission.Server;
 
         /// <summary>
@@ -241,6 +244,11 @@ namespace Unity.Netcode
                     return clientId == NetworkManager.ServerClientId;
                 case NetworkVariableWritePermission.Owner:
                     return clientId == m_NetworkBehaviour.NetworkObject.OwnerClientId;
+                case NetworkVariableWritePermission.Both:
+                    return clientId == m_NetworkBehaviour.NetworkObject.OwnerClientId ||
+                           clientId == NetworkManager.ServerClientId;
+                case NetworkVariableWritePermission.All:
+                    return true;
             }
         }
 

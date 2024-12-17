@@ -32,7 +32,9 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         private DynamicNavPath m_NavPath;
 
-        private MovementState m_MovementState;
+        private NetworkVariable<MovementState> m_MovementState { get; }  = new NetworkVariable<MovementState>(writePerm: NetworkVariableWritePermission.Both);
+
+        // private MovementState m_MovementState;
 
         MovementStatus m_PreviousState;
 
@@ -62,7 +64,8 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer)
+            if (IsOwner || IsServer)
+            // if (IsServer)
             {
                 // Only enable server component on servers
                 enabled = true;
@@ -80,6 +83,13 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// <param name="position">Position in world space to path to. </param>
         public void SetMovementTarget(Vector3 position)
         {
+            /*
+            if (IsServer && !IsOwner)
+            {
+                SetMovementTargetOwnerClientRPC(position);
+                return;
+            }
+            */
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (TeleportModeActivated)
             {
@@ -87,26 +97,91 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                 return;
             }
 #endif
-            m_MovementState = MovementState.PathFollowing;
+            m_MovementState.Value = MovementState.PathFollowing;
             m_NavPath.SetTargetPosition(position);
         }
+        
+        /*
+        [ClientRpc]
+        public void SetMovementTargetOwnerClientRPC(Vector3 position)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (TeleportModeActivated)
+            {
+                Teleport(position);
+                return;
+            }
+#endif
+            m_MovementState.Value = MovementState.PathFollowing;
+            m_NavPath.SetTargetPosition(position);
+        }
+        */
 
         public void StartForwardCharge(float speed, float duration)
         {
+            /*
+            if (IsServer && !IsOwner)
+            {
+                StartForwardChargeOwnerClientRPC(speed, duration);
+                return;
+            }
+            */
             m_NavPath.Clear();
-            m_MovementState = MovementState.Charging;
+            m_MovementState.Value = MovementState.Charging;
             m_ForcedSpeed = speed;
             m_SpecialModeDurationRemaining = duration;
         }
+        
+        /*
+        [ClientRpc]
+        public void StartForwardChargeOwnerClientRPC(float speed, float duration)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+            m_NavPath.Clear();
+            m_MovementState.Value = MovementState.Charging;
+            m_ForcedSpeed = speed;
+            m_SpecialModeDurationRemaining = duration;
+        }
+        */
 
         public void StartKnockback(Vector3 knocker, float speed, float duration)
         {
+            /*
+            if (IsServer && !IsOwner)
+            {
+                StartKnockbackOwnerClientRPC(knocker, speed, duration);
+                return;
+            }
+            */
             m_NavPath.Clear();
-            m_MovementState = MovementState.Knockback;
+            m_MovementState.Value = MovementState.Knockback;
             m_KnockbackVector = transform.position - knocker;
             m_ForcedSpeed = speed;
             m_SpecialModeDurationRemaining = duration;
         }
+        
+        /*
+        [ClientRpc]
+        public void StartKnockbackOwnerClientRPC(Vector3 knocker, float speed, float duration)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+            m_NavPath.Clear();
+            m_MovementState.Value = MovementState.Knockback;
+            m_KnockbackVector = transform.position - knocker;
+            m_ForcedSpeed = speed;
+            m_SpecialModeDurationRemaining = duration;
+        }
+        */
 
         /// <summary>
         /// Follow the given transform until it is reached.
@@ -114,9 +189,29 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// <param name="followTransform">The transform to follow</param>
         public void FollowTransform(Transform followTransform)
         {
-            m_MovementState = MovementState.PathFollowing;
+            /*
+            if (IsServer && !IsOwner)
+            {
+                FollowTransformOwnerClientRPC(followTransform);
+                return;
+            }
+            */
+            m_MovementState.Value = MovementState.PathFollowing;
             m_NavPath.FollowTransform(followTransform);
         }
+        
+        /*
+        [ClientRpc]
+        public void FollowTransformOwnerClientRPC(Transform followTransform)
+        {
+            if (!IsOwner)
+            {
+                return;
+            }
+            m_MovementState.Value = MovementState.PathFollowing;
+            m_NavPath.FollowTransform(followTransform);
+        }
+        */
 
         /// <summary>
         /// Returns true if the current movement-mode is unabortable (e.g. a knockback effect)
@@ -124,7 +219,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// <returns></returns>
         public bool IsPerformingForcedMovement()
         {
-            return m_MovementState == MovementState.Knockback || m_MovementState == MovementState.Charging;
+            return m_MovementState.Value == MovementState.Knockback || m_MovementState.Value == MovementState.Charging;
         }
 
         /// <summary>
@@ -133,7 +228,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// <returns></returns>
         public bool IsMoving()
         {
-            return m_MovementState != MovementState.Idle;
+            return m_MovementState.Value != MovementState.Idle;
         }
 
         /// <summary>
@@ -142,7 +237,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         public void CancelMove()
         {
             m_NavPath?.Clear();
-            m_MovementState = MovementState.Idle;
+            m_MovementState.Value = MovementState.Idle;
         }
 
         /// <summary>
@@ -169,13 +264,16 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         private void FixedUpdate()
         {
-            PerformMovement();
-
-            var currentState = GetMovementStatus(m_MovementState);
-            if (m_PreviousState != currentState)
+            if (IsOwner)
             {
-                m_CharLogic.MovementStatus.Value = currentState;
-                m_PreviousState = currentState;
+                PerformMovement();
+                
+                var currentState = GetMovementStatus(m_MovementState.Value);
+                if (m_PreviousState != currentState)
+                {
+                    m_CharLogic.MovementStatus.Value = currentState;
+                    m_PreviousState = currentState;
+                }
             }
         }
 
@@ -185,7 +283,8 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             {
                 m_NavPath.Dispose();
             }
-            if (IsServer)
+            if (IsOwner || IsServer)
+            // if (IsServer)
             {
                 // Disable server components when despawning
                 enabled = false;
@@ -195,30 +294,30 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
         private void PerformMovement()
         {
-            if (m_MovementState == MovementState.Idle)
+            if (m_MovementState.Value == MovementState.Idle)
                 return;
 
             Vector3 movementVector;
 
-            if (m_MovementState == MovementState.Charging)
+            if (m_MovementState.Value == MovementState.Charging)
             {
                 // if we're done charging, stop moving
                 m_SpecialModeDurationRemaining -= Time.fixedDeltaTime;
                 if (m_SpecialModeDurationRemaining <= 0)
                 {
-                    m_MovementState = MovementState.Idle;
+                    m_MovementState.Value = MovementState.Idle;
                     return;
                 }
 
                 var desiredMovementAmount = m_ForcedSpeed * Time.fixedDeltaTime;
                 movementVector = transform.forward * desiredMovementAmount;
             }
-            else if (m_MovementState == MovementState.Knockback)
+            else if (m_MovementState.Value == MovementState.Knockback)
             {
                 m_SpecialModeDurationRemaining -= Time.fixedDeltaTime;
                 if (m_SpecialModeDurationRemaining <= 0)
                 {
-                    m_MovementState = MovementState.Idle;
+                    m_MovementState.Value = MovementState.Idle;
                     return;
                 }
 
@@ -233,7 +332,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                 // If we didn't move stop moving.
                 if (movementVector == Vector3.zero)
                 {
-                    m_MovementState = MovementState.Idle;
+                    m_MovementState.Value = MovementState.Idle;
                     return;
                 }
             }

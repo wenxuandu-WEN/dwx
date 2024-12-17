@@ -16,6 +16,7 @@ namespace Unity.BossRoom.Gameplay.Actions
     {
         public override bool OnStart(ServerCharacter serverCharacter)
         {
+            Debug.Log("target action on start");
             //we must always clear the existing target, even if we don't run. This is how targets get cleared--running a TargetAction
             //with no target selected.
             serverCharacter.TargetId.Value = 0;

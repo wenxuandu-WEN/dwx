@@ -1,6 +1,7 @@
 using System;
 using Unity.BossRoom.Gameplay.GameplayObjects;
 using Unity.BossRoom.Gameplay.GameplayObjects.Character;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace Unity.BossRoom.Gameplay.Actions
@@ -36,6 +37,7 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnStart(ServerCharacter serverCharacter)
         {
+            Debug.Log("melee action on start");
             ulong target = (Data.TargetIds != null && Data.TargetIds.Length > 0) ? Data.TargetIds[0] : serverCharacter.TargetId.Value;
             IDamageable foe = DetectFoe(serverCharacter, target);
             if (foe != null)
@@ -43,7 +45,8 @@ namespace Unity.BossRoom.Gameplay.Actions
                 m_ProvisionalTarget = foe.NetworkObjectId;
                 Data.TargetIds = new ulong[] { foe.NetworkObjectId };
             }
-
+            
+            Debug.Log($"melee action data direction : {Data.Direction}");
             // snap to face the right direction
             if (Data.Direction != Vector3.zero)
             {
@@ -69,16 +72,31 @@ namespace Unity.BossRoom.Gameplay.Actions
             if (!m_ExecutionFired && (Time.time - TimeStarted) >= Config.ExecTimeSeconds)
             {
                 m_ExecutionFired = true;
+                DamageServerRpc(clientCharacter);
+                /*
                 var foe = DetectFoe(clientCharacter, m_ProvisionalTarget);
                 if (foe != null)
                 {
                     foe.ReceiveHP(clientCharacter, -Config.Amount);
                 }
+                */
             }
 
             return true;
         }
 
+        [ServerRpc(RequireOwnership = false)]
+        public void DamageServerRpc(ServerCharacter clientCharacter)
+        {
+            Debug.Log("damage server rpc");
+            var foe = DetectFoe(clientCharacter, m_ProvisionalTarget);
+            if (foe != null)
+            {
+                Debug.Log($"foe object id {foe.NetworkObjectId}");
+                foe.ReceiveHP(clientCharacter, -Config.Amount);
+            }
+        }
+        
         /// <summary>
         /// Returns the ServerCharacter of the foe we hit, or null if none found.
         /// </summary>

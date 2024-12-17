@@ -214,7 +214,23 @@ namespace Unity.BossRoom.Gameplay.UserInput
         void SendInput(ActionRequestData action)
         {
             ActionInputEvent?.Invoke(action);
-            m_ServerCharacter.RecvDoActionServerRPC(action);
+
+            // 打印action id对应关系
+            Debug.Log($"action id {action.ActionID}");
+            Debug.Log($"chase action id : {GameDataSource.Instance.GeneralChaseActionPrototype.ActionID}");
+            m_ServerCharacter.RecvDoActionServerRPCOwner(action);
+            
+            /*
+            if (action.ActionID.ID == 11)
+            {
+                Debug.Log("chase action send input");
+                m_ServerCharacter.RecvDoActionServerRPCOwner(action);
+            }
+            else
+            {
+                m_ServerCharacter.RecvDoActionServerRPC(action);
+            }
+            */
         }
 
         void FixedUpdate()
@@ -286,8 +302,9 @@ namespace Unity.BossRoom.Gameplay.UserInput
                                 k_MaxNavMeshDistance,
                                 NavMesh.AllAreas))
                         {
-                            m_ServerCharacter.SendCharacterInputServerRpc(hit.position);
 
+                            m_ServerCharacter.SendCharacterInputOwner(hit.position);
+                            // m_ServerCharacter.SendCharacterInputServerRpc(hit.position);
                             //Send our client only click request
                             ClientMoveEvent?.Invoke(hit.position);
                         }
@@ -356,6 +373,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
             }
             else if (!GameDataSource.Instance.GetActionPrototypeByID(actionID).IsGeneralTargetAction)
             {
+                Debug.Log($"perform skill");
                 // clicked on nothing... perform an "untargeted" attack on the spot they clicked on.
                 // (Different Actions will deal with this differently. For some, like archer arrows, this will fire an arrow
                 // in the desired direction. For others, like mage's bolts, this will fire a "miss" projectile at the spot clicked on.)

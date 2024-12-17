@@ -112,6 +112,7 @@ namespace Unity.Netcode
                 Debug.LogError($"[{nameof(NetworkTransformMessage)}][Dropped] Reciever {nameof(NetworkTransform)} was not set!");
                 return;
             }
+            // Debug.Log($"receive network transform message {m_ReceiverNetworkTransform.transform.position}");
             m_ReceiverNetworkTransform.TransformStateUpdate(ref State);
         }
     }

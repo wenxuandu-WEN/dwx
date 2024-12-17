@@ -24,8 +24,17 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnStartClient(ClientCharacter clientCharacter)
         {
+            Debug.Log("melee action client on start");
             base.OnStartClient(clientCharacter);
-
+            
+            /*
+            if (Data.Direction != Vector3.zero)
+            {
+                Debug.Log($"change melee action client data direction : {Data.Direction}");
+                clientCharacter.serverCharacter.physicsWrapper.Transform.forward = Data.Direction;
+            }
+            */
+            
             // we can optionally have special particles that should play on the target. If so, add them now.
             // (don't wait until impact, because the particles need to start sooner!)
             if (Data.TargetIds != null
@@ -33,6 +42,7 @@ namespace Unity.BossRoom.Gameplay.Actions
                 && NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(Data.TargetIds[0], out var targetNetworkObj)
                 && targetNetworkObj != null)
             {
+                Debug.Log("target not null");
                 float padRange = Config.Range + k_RangePadding;
 
                 Vector3 targetPosition;

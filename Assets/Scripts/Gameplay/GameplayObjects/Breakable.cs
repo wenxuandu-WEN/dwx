@@ -48,7 +48,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
         /// <summary>
         /// Is the item broken or not?
         /// </summary>
-        public NetworkVariable<bool> IsBroken;
+        public NetworkVariable<bool> IsBroken  = new NetworkVariable<bool>(writePerm: NetworkVariableWritePermission.All);
 
         public bool IsNpc { get { return true; } }
 
@@ -105,18 +105,19 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
                         Mathf.Clamp(m_NetworkHealthState.HitPoints.Value + HP, 0, m_MaxHealth.Value);
                     if (m_NetworkHealthState.HitPoints.Value <= 0)
                     {
-                        Break();
+                        BreakServerRpc();
                     }
                 }
                 else
                 {
                     //any damage at all is enough to slay me.
-                    Break();
+                    BreakServerRpc();
                 }
             }
         }
 
-        private void Break()
+        [ServerRpc(RequireOwnership = false)]
+        private void BreakServerRpc()
         {
             IsBroken.Value = true;
             if (m_Collider)

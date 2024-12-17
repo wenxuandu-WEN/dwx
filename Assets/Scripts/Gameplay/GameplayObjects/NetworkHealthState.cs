@@ -10,7 +10,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
     public class NetworkHealthState : NetworkBehaviour
     {
         [HideInInspector]
-        public NetworkVariable<int> HitPoints = new NetworkVariable<int>();
+        public NetworkVariable<int> HitPoints = new NetworkVariable<int>(writePerm: NetworkVariableWritePermission.All);
 
         // public subscribable event to be invoked when HP has been fully depleted
         public event Action HitPointsDepleted;

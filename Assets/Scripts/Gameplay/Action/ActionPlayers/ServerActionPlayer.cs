@@ -186,8 +186,11 @@ namespace Unity.BossRoom.Gameplay.Actions
                 int index = SynthesizeTargetIfNecessary(0);
                 SynthesizeChaseIfNecessary(index);
 
+                Debug.Log($"start action {m_Queue[0].ActionID}");
+
                 m_Queue[0].TimeStarted = Time.time;
                 bool play = m_Queue[0].OnStart(m_ServerCharacter);
+                Debug.Log($"start action {m_Queue[0].ActionID} result {play}");
                 if (!play)
                 {
                     //actions that exited out in the "Start" method will not have their End method called, by design.

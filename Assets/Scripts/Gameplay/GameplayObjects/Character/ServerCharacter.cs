@@ -206,7 +206,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                 m_Movement.SetMovementTarget(movementTarget);
             }
         }
-        
+
         /// <summary>
         /// RPC to request stop move for this character from a client to a server.
         /// </summary>

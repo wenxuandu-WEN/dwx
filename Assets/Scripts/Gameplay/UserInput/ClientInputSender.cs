@@ -214,6 +214,10 @@ namespace Unity.BossRoom.Gameplay.UserInput
         void SendInput(ActionRequestData action)
         {
             ActionInputEvent?.Invoke(action);
+            // drop action - client
+            // m_ServerCharacter.clientCharacter.RecvDoActionClientRPC(Data);
+
+
             m_ServerCharacter.RecvDoActionServerRPC(action);
         }
 
@@ -636,7 +640,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
                 selectable = isSelectable;
             }
         }
-        
+
         public void InitializeJoyStick(Joystick joystick)
         {
             m_Joystick = joystick;

@@ -17,6 +17,8 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         [SerializeField]
         Animator m_ClientVisualsAnimator;
 
+        public NetworkVariable<ulong> HeldNetworkObject { get; } = new NetworkVariable<ulong>();
+
         [SerializeField]
         VisualizationConfiguration m_VisualizationConfiguration;
 

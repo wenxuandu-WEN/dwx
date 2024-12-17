@@ -9,7 +9,7 @@ namespace Unity.BossRoom.Gameplay.Actions
     /// Action for dropping "Heavy" items.
     /// </summary>
     [CreateAssetMenu(menuName = "BossRoom/Actions/Drop Action")]
-    public class DropAction : Action
+    public partial class DropAction : Action
     {
         float m_ActionStartTime;
 
@@ -45,6 +45,7 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnUpdate(ServerCharacter clientCharacter)
         {
+            return ActionConclusion.Stop;
             if (Time.time > m_ActionStartTime + Config.ExecTimeSeconds)
             {
                 // drop the pot in space

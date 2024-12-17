@@ -15,6 +15,17 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             base.OnStartClient(clientCharacter);
 
+            m_ActionStartTime = Time.time;
+
+            // play animation of dropping a heavy object, if one is already held
+            if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(
+                    clientCharacter.HeldNetworkObject.Value, out var heldObject))
+            {
+                m_HeldNetworkObject = heldObject;
+
+                Data.TargetIds = null;
+            }
+
             return true;
         }
 

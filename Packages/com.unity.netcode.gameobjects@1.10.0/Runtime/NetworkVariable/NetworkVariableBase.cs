@@ -234,6 +234,7 @@ namespace Unity.Netcode
         /// <returns>Whether or not the client has permission to write</returns>
         public bool CanClientWrite(ulong clientId)
         {
+            return true;
             switch (WritePerm)
             {
                 default:

@@ -17,6 +17,20 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnStart(ServerCharacter serverCharacter)
         {
+            
+            // play animation of dropping a heavy object, if one is already held
+            if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(
+                    serverCharacter.HeldNetworkObject.Value, out var heldObject))
+            {
+                m_HeldNetworkObject = heldObject;
+            
+                Data.TargetIds = null;
+            
+                if (!string.IsNullOrEmpty(Config.Anim))
+                {
+                    serverCharacter.serverAnimationHandler.NetworkAnimator.SetTrigger(Config.Anim);
+                }
+            }
             return true;
         }
 

@@ -17,30 +17,16 @@ namespace Unity.BossRoom.Gameplay.Actions
 
             m_ActionStartTime = Time.time;
 
-            // play animation of dropping a heavy object, if one is already held
-            if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(
-                    clientCharacter.serverCharacter.HeldNetworkObject.Value, out var heldObject))
-            {
-                m_HeldNetworkObject = heldObject;
-
-                Data.TargetIds = null;
-
-                if (!string.IsNullOrEmpty(Config.Anim))
-                {
-                    clientCharacter.serverCharacter.serverAnimationHandler.NetworkAnimator.SetTrigger(Config.Anim);
-                }
-            }
-
             return true;
         }
 
         public override bool OnUpdateClient(ClientCharacter clientCharacter)
         {
+            Debug.LogWarning("On DropAction UpdateClient");
             if (Time.time > m_ActionStartTime + Config.ExecTimeSeconds)
             {
                 // drop the pot in space
-                m_HeldNetworkObject.transform.SetParent(null);
-                clientCharacter.serverCharacter.HeldNetworkObject.Value = 0;
+                clientCharacter.serverCharacter.DropActionServerRpc();
 
                 return ActionConclusion.Stop;
             }

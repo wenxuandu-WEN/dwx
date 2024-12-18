@@ -234,6 +234,17 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
             PlayAction(ref data1);
         }
+        
+        [ServerRpc]
+        public void DropActionServerRpc()
+        {
+            if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(
+                    HeldNetworkObject.Value, out var heldObject))
+            {
+                heldObject.transform.SetParent(null);
+                HeldNetworkObject.Value = 0;
+            }
+        }
 
         // UTILITY AND SPECIAL-PURPOSE RPCs
 

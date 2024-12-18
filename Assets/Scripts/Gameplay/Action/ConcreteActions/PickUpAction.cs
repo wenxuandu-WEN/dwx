@@ -71,7 +71,6 @@ namespace Unity.BossRoom.Gameplay.Actions
             }
 
             parent.HeldNetworkObject.Value = heavyNetworkObject.NetworkObjectId;
-            parent.clientCharacter.HeldNetworkObject.Value = heavyNetworkObject.NetworkObjectId;
 
             Data.TargetIds = new ulong[] { heavyNetworkObject.NetworkObjectId };
 

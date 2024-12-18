@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Assertions;
 using UnityEngine.EventSystems;
+using System.Text;
 
 namespace Unity.BossRoom.Gameplay.UserInput
 {
@@ -217,11 +218,13 @@ namespace Unity.BossRoom.Gameplay.UserInput
             // drop action - client
             // m_ServerCharacter.clientCharacter.RecvDoActionClientRPC(Data);
             Debug.LogWarning($"触发 action {action.ActionID.ID}");
-            
+
             m_ServerCharacter.RecvDoActionServerRPC(action);
-            
+
             if (action.ActionID.ID == 24)
             {
+                Debug.LogWarning("触发 SendToPlugin");
+                NetworkManager.NetworkConfig.NetworkTransport.SendToPlugin(Encoding.UTF8.GetBytes("12345"));
                 Debug.LogWarning("触发 drop action");
                 m_ServerCharacter.clientCharacter.RecvDoActionClientRPC(action);
             }

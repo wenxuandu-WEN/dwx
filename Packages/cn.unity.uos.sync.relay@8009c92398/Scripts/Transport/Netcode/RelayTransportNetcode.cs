@@ -178,6 +178,21 @@ namespace Unity.Sync.Relay.Transport.Netcode
             m_callbacks = callbacks;
         }
 
+        public override void SendToPlugin(ArraySegment<byte> payload)
+        {
+            Debug.Log($"send message to plugin {payload}");
+            RelayEvent e = new RelayEvent()
+            {
+                SentMessage = new SentMessage()
+                {
+                    RaiseEventTarget = RaiseEventTarget.ToPlugin,
+                    ReceiverIds = { },
+                    Data = ByteString.CopyFrom(payload),
+                }
+            };
+            m_client.SendEvent(e, NetworkDelivery.ReliableSequenced);
+        }
+
         public override void Send(ulong clientId, ArraySegment<byte> payload, NetworkDelivery networkDelivery)
         {
             Debug.Log($"send message with delivery {networkDelivery}");
@@ -591,6 +606,8 @@ namespace Unity.Sync.Relay.Transport.Netcode
                         var str = Encoding.UTF8.GetString(payload);
                         var pluginMsg = JsonUtility.FromJson<PluginMessage>(str);
                         Debug.Log($"解析成功 {pluginMsg.type}");
+
+                        m_callbacks.OnReceivePluginMessage?.Invoke(pluginMsg);
                         break;
                     }
                     catch (Exception parseFail)

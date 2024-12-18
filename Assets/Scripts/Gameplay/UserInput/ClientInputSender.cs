@@ -279,7 +279,8 @@ namespace Unity.BossRoom.Gameplay.UserInput
 #if UNITY_ANDROID
                     var vector = GetJoyStickVector();
                     var position = transform.position + vector;
-                    m_ServerCharacter.SendCharacterInputServerRpc(position);
+                    m_ServerCharacter.SendCharacterInputOwner(position);
+                    // m_ServerCharacter.SendCharacterInputServerRpc(position);
 #else
                     var ray = m_MainCamera.ScreenPointToRay(UnityEngine.Input.mousePosition);
 

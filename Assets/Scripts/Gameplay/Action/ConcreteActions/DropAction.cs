@@ -12,9 +12,7 @@ namespace Unity.BossRoom.Gameplay.Actions
     public partial class DropAction : Action
     {
         float m_ActionStartTime;
-
-        NetworkObject m_HeldNetworkObject;
-
+        
         public override bool OnStart(ServerCharacter serverCharacter)
         {
             
@@ -22,8 +20,6 @@ namespace Unity.BossRoom.Gameplay.Actions
             if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(
                     serverCharacter.HeldNetworkObject.Value, out var heldObject))
             {
-                m_HeldNetworkObject = heldObject;
-            
                 Data.TargetIds = null;
             
                 if (!string.IsNullOrEmpty(Config.Anim))
@@ -38,7 +34,6 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             base.Reset();
             m_ActionStartTime = 0;
-            m_HeldNetworkObject = null;
         }
 
         public override bool OnUpdate(ServerCharacter clientCharacter)

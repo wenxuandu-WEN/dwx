@@ -217,14 +217,15 @@ namespace Unity.BossRoom.Gameplay.UserInput
             // drop action - client
             // m_ServerCharacter.clientCharacter.RecvDoActionClientRPC(Data);
             Debug.LogWarning($"触发 action {action.ActionID.ID}");
-
+            
+            m_ServerCharacter.RecvDoActionServerRPC(action);
+            
             if (action.ActionID.ID == 24)
             {
                 Debug.LogWarning("触发 drop action");
                 m_ServerCharacter.clientCharacter.RecvDoActionClientRPC(action);
             }
 
-            m_ServerCharacter.RecvDoActionServerRPC(action);
         }
 
         void FixedUpdate()

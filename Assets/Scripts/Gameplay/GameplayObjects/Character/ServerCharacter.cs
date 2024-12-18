@@ -154,6 +154,9 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             if (!IsServer && !IsOwner)
             {
                 enabled = false;
+                NetLifeState.LifeState.OnValueChanged += OnLifeStateChanged;
+                m_DamageReceiver.DamageReceived += ReceiveHP;
+                m_DamageReceiver.CollisionEntered += CollisionEntered;
             }
             else
             {
@@ -246,6 +249,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         [ServerRpc]
         public void RecvDoActionServerRPC(ActionRequestData data)
         {
+            Debug.Log($"server rpc recv action {data.ActionID}");
             ActionRequestData data1 = data;
             if (!GameDataSource.Instance.GetActionPrototypeByID(data1.ActionID).Config.IsFriendly)
             {
@@ -315,6 +319,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                     m_Movement.CancelMove();
                 }
 
+                Debug.Log($"server play action {action.ActionID}");
                 m_ServerActionPlayer.PlayAction(ref action);
             }
         }
@@ -345,7 +350,21 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         /// <param name="HP">The HP to receive. Positive value is healing. Negative is damage.  </param>
         void ReceiveHP(ServerCharacter inflicter, int HP)
         {
-            Debug.Log($"receive hp {HP}");
+            // Debug.Log();
+            if (IsNpc)
+            {
+                Debug.Log($"receive hp npc client {HP}");
+            }
+            else
+            {
+                Debug.Log($"player receive hp {HP}");
+            }
+            ReceiveHPServerRpc(HP);
+            /*
+            if (IsNpc)
+            {
+                Debug.Log($"receive hp {HP}");
+            }
             //to our own effects, and modify the damage or healing as appropriate. But in this game, we just take it straight.
             if (HP > 0)
             {
@@ -398,7 +417,76 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
 
                 m_ServerActionPlayer.ClearActions(false);
             }
+            */
         }
+        
+        [ServerRpc(RequireOwnership = false)]
+        void ReceiveHPServerRpc(int HP)
+        {
+            if (IsNpc)
+            {
+                Debug.Log($"receive hp {HP} server rpc");
+            }
+            else
+            {
+                Debug.Log($"receive hp {HP} server rpc player");
+            }
+            //to our own effects, and modify the damage or healing as appropriate. But in this game, we just take it straight.
+            if (HP > 0)
+            {
+                m_ServerActionPlayer.OnGameplayActivity(Action.GameplayActivity.Healed);
+                float healingMod = m_ServerActionPlayer.GetBuffedValue(Action.BuffableValue.PercentHealingReceived);
+                HP = (int)(HP * healingMod);
+            }
+            else
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                // Don't apply damage if god mode is on
+                if (NetLifeState.IsGodMode.Value)
+                {
+                    return;
+                }
+#endif
+
+                m_ServerActionPlayer.OnGameplayActivity(Action.GameplayActivity.AttackedByEnemy);
+                float damageMod = m_ServerActionPlayer.GetBuffedValue(Action.BuffableValue.PercentDamageReceived);
+                HP = (int)(HP * damageMod);
+
+                serverAnimationHandler.NetworkAnimator.SetTrigger("HitReact1");
+            }
+
+            HitPoints = Mathf.Clamp(HitPoints + HP, 0, CharacterClass.BaseHP.Value);
+
+            /*
+            if (m_AIBrain != null)
+            {
+                //let the brain know about the modified amount of damage we received.
+                m_AIBrain.ReceiveHP(inflicter, HP);
+            }
+            */
+
+            //we can't currently heal a dead character back to Alive state.
+            //that's handled by a separate function.
+            if (HitPoints <= 0)
+            {
+                if (IsNpc)
+                {
+                    if (m_KilledDestroyDelaySeconds >= 0.0f && LifeState != LifeState.Dead)
+                    {
+                        StartCoroutine(KilledDestroyProcess());
+                    }
+
+                    LifeState = LifeState.Dead;
+                }
+                else
+                {
+                    LifeState = LifeState.Fainted;
+                }
+
+                m_ServerActionPlayer.ClearActions(false);
+            }
+        }
+
 
         /// <summary>
         /// Determines a gameplay variable for this character. The value is determined
@@ -424,10 +512,18 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
                 NetLifeState.LifeState.Value = LifeState.Alive;
             }
         }
+        
+        /*
+        [ServerRpc]
+        public void LaunchProjectileServerRpc(GameObject go)
+        {
+            Debug.Log("launch projectile server");
+        }
+        */
 
         void Update()
         {
-            if (IsOwner)
+            if (IsOwner || IsServer)
             {
                 m_ServerActionPlayer.OnUpdate();
                 if (m_AIBrain != null && LifeState == LifeState.Alive && m_BrainEnabled)

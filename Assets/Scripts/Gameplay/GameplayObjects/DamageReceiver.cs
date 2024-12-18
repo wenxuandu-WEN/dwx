@@ -16,6 +16,8 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects
 
         public void ReceiveHP(ServerCharacter inflicter, int HP)
         {
+            Debug.Log($"damage receiver called {HP}");
+            Debug.Log($"isdamageable {IsDamageable()}");
             if (IsDamageable())
             {
                 DamageReceived?.Invoke(inflicter, HP);

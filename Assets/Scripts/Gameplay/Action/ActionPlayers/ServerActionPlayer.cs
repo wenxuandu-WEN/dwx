@@ -54,12 +54,14 @@ namespace Unity.BossRoom.Gameplay.Actions
 
             if (GetQueueTimeDepth() >= k_MaxQueueTimeDepth)
             {
+                Debug.Log("queue max depth exceeded");
                 //the queue is too big (in execution seconds) to accommodate any more actions, so this action must be discarded.
                 return;
             }
 
             var newAction = ActionFactory.CreateActionFromData(ref action);
             m_Queue.Add(newAction);
+            Debug.Log($"m_Queue.Count: {m_Queue.Count}");
             if (m_Queue.Count == 1) { StartAction(); }
         }
 

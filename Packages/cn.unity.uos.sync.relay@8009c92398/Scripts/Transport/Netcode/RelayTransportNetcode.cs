@@ -180,7 +180,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
         
         public override void Send(ulong clientId, ArraySegment<byte> payload, NetworkDelivery networkDelivery)
         {
-            Debug.Log($"send message with delivery {networkDelivery}");
+            // Debug.Log($"send message with delivery {networkDelivery}");
             RelayEvent e;
 
             if (networkDelivery == NetworkDelivery.ReliableSequencedSyncAllButMe)

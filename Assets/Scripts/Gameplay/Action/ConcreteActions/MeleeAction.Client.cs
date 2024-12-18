@@ -24,7 +24,7 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnStartClient(ClientCharacter clientCharacter)
         {
-            Debug.Log("melee action client on start");
+            // Debug.Log("melee action client on start");
             base.OnStartClient(clientCharacter);
             
             /*
@@ -42,7 +42,7 @@ namespace Unity.BossRoom.Gameplay.Actions
                 && NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(Data.TargetIds[0], out var targetNetworkObj)
                 && targetNetworkObj != null)
             {
-                Debug.Log("target not null");
+                // Debug.Log("target not null");
                 float padRange = Config.Range + k_RangePadding;
 
                 Vector3 targetPosition;

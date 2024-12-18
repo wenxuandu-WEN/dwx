@@ -1795,7 +1795,7 @@ namespace Unity.Netcode.Components
             // Begin delta checks against last sent state update
             if (!UseHalfFloatPrecision)
             {
-                Debug.Log($"is position dirty {isPositionDirty}");
+                // Debug.Log($"is position dirty {isPositionDirty}");
                 if (SyncPositionX && (Mathf.Abs(networkState.PositionX - position.x) >= PositionThreshold || networkState.IsTeleportingNextFrame || isAxisSync))
                 {
                     networkState.PositionX = position.x;
@@ -1816,7 +1816,7 @@ namespace Unity.Netcode.Components
                     networkState.HasPositionZ = true;
                     isPositionDirty = true;
                 }
-                Debug.Log($"is position dirty {isPositionDirty}");
+                // Debug.Log($"is position dirty {isPositionDirty}");
             }
             else if (SynchronizePosition)
             {
@@ -1826,7 +1826,7 @@ namespace Unity.Netcode.Components
                 {
                     isPositionDirty = true;
                 }
-                Debug.Log($"is position dirty {isPositionDirty}");
+                // Debug.Log($"is position dirty {isPositionDirty}");
 
                 // For NetworkDeltaPosition, if any axial value is dirty then we always send a full update
                 if (!isPositionDirty)
@@ -1844,7 +1844,7 @@ namespace Unity.Netcode.Components
                         }
                     }
                 }
-                Debug.Log($"is position dirty {isPositionDirty}");
+                // Debug.Log($"is position dirty {isPositionDirty}");
 
                 // If the position is dirty or we are teleporting (which includes synchronization)
                 // then determine what parts of the NetworkDeltaPosition should be updated
@@ -2459,7 +2459,7 @@ namespace Unity.Netcode.Components
             UseHalfFloatPrecision = newState.UseHalfFloatPrecision;
             UseUnreliableDeltas = newState.UseUnreliableDeltas;
             
-            Debug.Log("apply update state");
+            // Debug.Log("apply update state");
 
             if (SlerpPosition != newState.UsePositionSlerp)
             {
@@ -2529,7 +2529,7 @@ namespace Unity.Netcode.Components
                     m_TargetPosition = newTargetPosition;
                 }
                 
-                Debug.Log("apply update state - has position change");
+                // Debug.Log("apply update state - has position change");
 
                 UpdatePositionInterpolator(m_TargetPosition, sentTime);
             }
@@ -3262,7 +3262,7 @@ namespace Unity.Netcode.Components
             }
             else
             {
-                Debug.Log($"owner update transform state to {NetworkManager.ServerClientId}");
+                // Debug.Log($"owner update transform state to {NetworkManager.ServerClientId}");
                 // Clients (owner authoritative) send messages to the server-host
                 NetworkManager.MessageManager.SendMessage(ref networkTransformMessage, networkDelivery, NetworkManager.ServerClientId);
             }

@@ -39,6 +39,7 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             Debug.Log("melee action on start");
             ulong target = (Data.TargetIds != null && Data.TargetIds.Length > 0) ? Data.TargetIds[0] : serverCharacter.TargetId.Value;
+            Debug.Log($"target {target}");
             IDamageable foe = DetectFoe(serverCharacter, target);
             if (foe != null)
             {
@@ -71,6 +72,7 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             if (!m_ExecutionFired && (Time.time - TimeStarted) >= Config.ExecTimeSeconds)
             {
+                Debug.Log("melee action executed");
                 m_ExecutionFired = true;
                 DamageServerRpc(clientCharacter);
                 /*
@@ -85,15 +87,19 @@ namespace Unity.BossRoom.Gameplay.Actions
             return true;
         }
 
-        [ServerRpc(RequireOwnership = false)]
+        // [ServerRpc(RequireOwnership = false)]
         public void DamageServerRpc(ServerCharacter clientCharacter)
         {
-            Debug.Log("damage server rpc");
+            // Debug.Log("damage server rpc");
             var foe = DetectFoe(clientCharacter, m_ProvisionalTarget);
             if (foe != null)
             {
-                Debug.Log($"foe object id {foe.NetworkObjectId}");
+                Debug.Log($"foe object id {foe.NetworkObjectId} receive hp {-Config.Amount}");
                 foe.ReceiveHP(clientCharacter, -Config.Amount);
+            }
+            else
+            {
+                Debug.Log("foe null");
             }
         }
         
@@ -118,10 +124,11 @@ namespace Unity.BossRoom.Gameplay.Actions
         /// <returns>ideal target's IDamageable, or null if no valid target found</returns>
         public static IDamageable GetIdealMeleeFoe(bool isNPC, Collider ourCollider, float meleeRange, ulong preferredTargetNetworkId)
         {
+            Debug.Log($"preferredTargetNetworkId : {preferredTargetNetworkId}");
             RaycastHit[] results;
             int numResults = ActionUtils.DetectMeleeFoe(isNPC, ourCollider, meleeRange, out results);
-
             IDamageable foundFoe = null;
+            Debug.Log($"detect melee foe: {numResults}");
 
             //everything that got hit by the raycast should have an IDamageable component, so we can retrieve that and see if they're appropriate targets.
             //we always prefer the hinted foe. If he's still in range, he should take the damage, because he's who the client visualization
@@ -129,6 +136,9 @@ namespace Unity.BossRoom.Gameplay.Actions
             for (int i = 0; i < numResults; i++)
             {
                 var damageable = results[i].collider.GetComponent<IDamageable>();
+                Debug.Log($"damageable network object id {damageable.NetworkObjectId}");
+                Debug.Log($"damagele null : {damageable == null}");
+                Debug.Log($"damageable is damageable : {damageable.IsDamageable()}");
                 if (damageable != null && damageable.IsDamageable() &&
                     (damageable.NetworkObjectId == preferredTargetNetworkId || foundFoe == null))
                 {

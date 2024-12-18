@@ -17,7 +17,13 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnStart(ServerCharacter serverCharacter)
         {
-            Debug.Log("launch projectile action on start");
+            if (!serverCharacter.IsServer)
+            {
+                serverCharacter.RecvDoActionServerRPC(Data);
+                return ActionConclusion.Stop;
+            }
+            Debug.Log($"launch projectile action on start : isServer = {serverCharacter.IsServer}");
+            Debug.Log($"launch projectile direction {Data.Direction}");
             //snap to face the direction we're firing, and then broadcast the animation, which we do immediately.
             serverCharacter.physicsWrapper.Transform.forward = Data.Direction;
 
@@ -34,6 +40,11 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnUpdate(ServerCharacter clientCharacter)
         {
+            if (!clientCharacter.IsServer)
+            {
+                Debug.Log($"launch projectile on update isServer={clientCharacter.IsServer}");
+            }
+            Debug.Log($"launch projectile on update : isServer = {clientCharacter.IsServer}");
             if (TimeRunning >= Config.ExecTimeSeconds && !m_Launched)
             {
                 LaunchProjectile(clientCharacter);
@@ -68,7 +79,7 @@ namespace Unity.BossRoom.Gameplay.Actions
             if (!m_Launched)
             {
                 m_Launched = true;
-
+                Debug.Log("launch projectile");
                 var projectileInfo = GetProjectileInfo();
 
                 NetworkObject no = NetworkObjectPool.Singleton.GetNetworkObject(projectileInfo.ProjectilePrefab, projectileInfo.ProjectilePrefab.transform.position, projectileInfo.ProjectilePrefab.transform.rotation);

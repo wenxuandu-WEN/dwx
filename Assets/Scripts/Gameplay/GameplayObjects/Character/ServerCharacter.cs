@@ -240,6 +240,11 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         {
             m_Movement.CancelMove();
         }
+        
+        public void StopCharacterOwner()
+        {
+            m_Movement.CancelMove();
+        }
 
         // ACTION SYSTEM
 

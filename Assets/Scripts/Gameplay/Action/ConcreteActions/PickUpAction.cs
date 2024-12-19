@@ -26,6 +26,12 @@ namespace Unity.BossRoom.Gameplay.Actions
 
         public override bool OnStart(ServerCharacter serverCharacter)
         {
+            if (!serverCharacter.IsServer)
+            {
+                serverCharacter.RecvDoActionServerRPC(Data);
+                return ActionConclusion.Stop;
+            }
+            
             m_ActionStartTime = Time.time;
 
             // play pickup animation based if a heavy object is not already held

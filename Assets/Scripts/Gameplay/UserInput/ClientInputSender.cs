@@ -219,6 +219,11 @@ namespace Unity.BossRoom.Gameplay.UserInput
             Debug.Log($"触发 action {action.ActionID.ID}");
             m_ServerCharacter.RecvDoActionServerRPCOwner(action);
             
+            if (action.ActionID.ID == 24)
+            {
+                m_ServerCharacter.clientCharacter.RecvDoActionClientRPC(action);
+            }
+            
             /*
             if (action.ActionID.ID == 24)
             {
@@ -316,7 +321,8 @@ namespace Unity.BossRoom.Gameplay.UserInput
             {
                 m_moved = false;
                 m_StopRequest = false;
-                m_ServerCharacter.StopCharacterServerRpc();
+                // m_ServerCharacter.StopCharacterServerRpc();
+                m_ServerCharacter.StopCharacterOwner();
             }
 #endif
         }

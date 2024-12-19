@@ -612,7 +612,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     }
                     catch (Exception parseFail)
                     {
-                        Debug.Log("解析失败");
+                        // Debug.Log("解析失败");
                     }
                     InvokeOnTransportEvent(NetworkEvent.Data, r.SenderId, payload, Time.realtimeSinceStartup);
 

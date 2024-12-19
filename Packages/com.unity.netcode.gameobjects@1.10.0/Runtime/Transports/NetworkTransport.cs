@@ -57,6 +57,10 @@ namespace Unity.Netcode
         /// <param name="networkDelivery">The delivery type (QoS) to send data with</param>
         public abstract void Send(ulong clientId, ArraySegment<byte> payload, NetworkDelivery networkDelivery);
 
+        public virtual void SendToPlugin(ArraySegment<byte> payload)
+        {
+        }
+
         /// <summary>
         /// Polls for incoming events, with an extra output parameter to report the precise time the event was received.
         /// </summary>

@@ -16,7 +16,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
     {
         [SerializeField]
         Animator m_ClientVisualsAnimator;
-
+        
         [SerializeField]
         VisualizationConfiguration m_VisualizationConfiguration;
 
@@ -72,6 +72,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
         [ClientRpc]
         public void RecvDoActionClientRPC(ActionRequestData data)
         {
+            Debug.LogWarning("RecvDoActionClientRPC");
             ActionRequestData data1 = data;
             m_ClientActionViz.PlayAction(ref data1);
         }

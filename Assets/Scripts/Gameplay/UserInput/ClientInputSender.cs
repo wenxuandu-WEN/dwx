@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Assertions;
 using UnityEngine.EventSystems;
+using System.Text;
 
 namespace Unity.BossRoom.Gameplay.UserInput
 {
@@ -215,22 +216,19 @@ namespace Unity.BossRoom.Gameplay.UserInput
         {
             ActionInputEvent?.Invoke(action);
 
-            // 打印action id对应关系
-            Debug.Log($"action id {action.ActionID}");
-            Debug.Log($"chase action id : {GameDataSource.Instance.GeneralChaseActionPrototype.ActionID}");
+            Debug.Log($"触发 action {action.ActionID.ID}");
             m_ServerCharacter.RecvDoActionServerRPCOwner(action);
             
             /*
-            if (action.ActionID.ID == 11)
+            if (action.ActionID.ID == 24)
             {
-                Debug.Log("chase action send input");
-                m_ServerCharacter.RecvDoActionServerRPCOwner(action);
-            }
-            else
-            {
-                m_ServerCharacter.RecvDoActionServerRPC(action);
+                Debug.LogWarning("触发 SendToPlugin");
+                NetworkManager.NetworkConfig.NetworkTransport.SendToPlugin(Encoding.UTF8.GetBytes("12345"));
+                Debug.LogWarning("触发 drop action");
+                m_ServerCharacter.clientCharacter.RecvDoActionClientRPC(action);
             }
             */
+
         }
 
         void FixedUpdate()
@@ -655,7 +653,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
                 selectable = isSelectable;
             }
         }
-        
+
         public void InitializeJoyStick(Joystick joystick)
         {
             m_Joystick = joystick;

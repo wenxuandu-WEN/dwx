@@ -13,7 +13,7 @@ using RelayRoom = Unity.Sync.Relay.Model.RelayRoom;
 using Unity.Netcode;
 using Unity.Sync.Relay.Model;
 using NetworkTransport = Unity.Netcode.NetworkTransport;
-
+using System.Text;
 namespace Unity.Sync.Relay.Transport.Netcode
 {
     public enum SyncRelayTransportStatus
@@ -23,7 +23,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
         Connected,
         Reconnecting,
     }
-    
+
     [AddComponentMenu("Netcode/Relay Transport (Netcode)")]
     public class RelayTransportNetcode : NetworkTransport
     {
@@ -34,32 +34,32 @@ namespace Unity.Sync.Relay.Transport.Netcode
         private double m_timeout;
         private RelayRoom m_Room;
         private RelayPlayer m_Player;
-        
+
         // private RttUpdater m_RttUpdater = new RttUpdater();
         private double m_RttUpdateInterval;
         private Dictionary<uint, ulong> m_playerRtts = new Dictionary<uint, ulong>();
-        
+
         private RelayCallbacks m_callbacks;
         private Dictionary<string, object> m_internalCallbacks = new Dictionary<string, object>();
-        
+
         public string RoomProfileUUID;
         public RelayTransportType m_transportType = RelayTransportType.UTP;
-        
+
         [Tooltip("客户端到relay server的心跳超时值(秒)")]
         public float HeartbeatTimeout = 15;
-        
+
         [Tooltip("勾选将会禁用掉Netcode里NetworkTransport的DisconnectRemoteClient()方法，有下述影响\n" +
                  "1.主机退出后不会踢掉其他玩家\n" +
                  "2.不能通过NetworkManager.DisconnectClient()踢掉其他玩家\n" +
                  "3.处理ConnectionApproval相关逻辑时，遇到ConnectionRequestMessage格式不合法/Approve没通过/Approve超时，不会踢掉发起的客户端")]
         public bool DisableDisconnectRemoteClient = false;
-        
+
         [Tooltip("勾选后，会在 EDITOR 和 DEVELOPMENT_BUILD 模式下打印额外日志，用于判断客户端运行情况")]
         public bool DebugMode = false;
-        
+
         [Tooltip("UTP协议的收发队列长度，默认为64，一般不建议更改")]
         public uint UtpQueueCapacity = 64;
-        
+
         [Tooltip("（目前仅支持UTP和KCP协议）在由于网络波动导致连接断开时，是否主动尝试重新连接。（如果开启，会稍微延长服务端的超时检测）")]
         public bool AutoReconnect = false;
 
@@ -69,11 +69,11 @@ namespace Unity.Sync.Relay.Transport.Netcode
         private uint clientServerTimeoutDiff = 10;
 
         private int reconnectRetry = 0;
-        
+
         public override ulong ServerClientId => m_ServerTransportId;
 
         private SyncRelayTransportStatus _status = SyncRelayTransportStatus.Init;
-        
+
         // 记录由Netcode主动踢掉的玩家ID
         private Dictionary<ulong, bool> DisconnectedRemotePlayers = new Dictionary<ulong, bool>();
 
@@ -85,7 +85,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
         {
             RelaySettings.RoomProfileUUID = string.IsNullOrEmpty(RoomProfileUUID) ? "" : RoomProfileUUID;
             RelaySettings.TransportType = m_transportType;
-            
+
             RelaySettings.DebugMode = DebugMode;
             RelaySettings.UtpQueueCapacity = (int)UtpQueueCapacity;
 
@@ -99,15 +99,15 @@ namespace Unity.Sync.Relay.Transport.Netcode
             {
                 AutoReconnect = false;
             }
-            
+
             m_Room = new RelayRoom();
             m_Player = new RelayPlayer();
             m_callbacks = new RelayCallbacks();
-            
+
             m_RttUpdateInterval = 2;
             m_timeout = HeartbeatTimeout;
         }
-        
+
         public void SetRoomData(CreateRoomResponse resp)
         {
             m_Room.Name = resp.Name;
@@ -117,13 +117,13 @@ namespace Unity.Sync.Relay.Transport.Netcode
             m_Room.IP = LobbyUtility.ParseIP(resp.ServerInfo);
             m_Room.RoomCode = resp.RoomCode;
             m_Room.Visibility = resp.Visibility;
-            
+
             if (resp.CustomProperties != null)
             {
                 m_Room.CustomProperties = resp.CustomProperties;
             }
         }
-        
+
         public void SetRoomData(QueryRoomResponse resp)
         {
             m_Room.Name = resp.Name;
@@ -133,13 +133,13 @@ namespace Unity.Sync.Relay.Transport.Netcode
             m_Room.IP = LobbyUtility.ParseIP(resp.ServerInfo);
             m_Room.RoomCode = resp.RoomCode;
             m_Room.Visibility = resp.Visibility;
-            
+
             if (resp.CustomProperties != null)
             {
                 m_Room.CustomProperties = resp.CustomProperties;
             }
         }
-        
+
         public void SetRoomData(QuickJoinResponse resp)
         {
             m_Room.Name = resp.Name;
@@ -153,7 +153,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 m_Room.CustomProperties = resp.CustomProperties;
             }
         }
-        
+
         public void SetJoinCode(string joinCode)
         {
             m_Room.JoinCode = joinCode;
@@ -165,19 +165,34 @@ namespace Unity.Sync.Relay.Transport.Netcode
             m_Player.Name = Name;
             m_Player.Properties = new Dictionary<string, string>();
         }
-        
+
         public void SetPlayerData(string Id, string Name, Dictionary<string, string> Properties)
         {
             m_Player.ID = Id;
             m_Player.Name = Name;
             m_Player.Properties = Properties;
         }
-        
+
         public void SetCallbacks(RelayCallbacks callbacks)
         {
             m_callbacks = callbacks;
         }
-        
+
+        public override void SendToPlugin(ArraySegment<byte> payload)
+        {
+            Debug.Log($"send message to plugin {payload}");
+            RelayEvent e = new RelayEvent()
+            {
+                SentMessage = new SentMessage()
+                {
+                    RaiseEventTarget = RaiseEventTarget.ToPlugin,
+                    ReceiverIds = { },
+                    Data = ByteString.CopyFrom(payload),
+                }
+            };
+            m_client.SendEvent(e, NetworkDelivery.ReliableSequenced);
+        }
+
         public override void Send(ulong clientId, ArraySegment<byte> payload, NetworkDelivery networkDelivery)
         {
             // Debug.Log($"send message with delivery {networkDelivery}");
@@ -195,7 +210,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     }
                 };
                 networkDelivery = NetworkDelivery.ReliableSequenced;
-            } 
+            }
             else if (networkDelivery == NetworkDelivery.UnreliableSequencedSyncAllButMe)
             {
                 e = new RelayEvent()
@@ -221,7 +236,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     }
                 };
             }
-            
+
             m_client.SendEvent(e, networkDelivery);
         }
 
@@ -253,7 +268,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                         TriggerEvent(NetworkEvent.TransportFailure, m_Player.TransportId);
                         m_callbacks.OnHeartbeatTimeout?.Invoke();
                     }
-                    
+
                     return;
                 }
                 // m_RttUpdater.Refresh(NetworkManager.IsServer);
@@ -275,13 +290,13 @@ namespace Unity.Sync.Relay.Transport.Netcode
             {
                 return false;
             }
-            
+
             Debug.Log("[RelayTransportNetcode] Start Client");
 
             needReconnect = true;
             reconnectRetry = 0;
             _status = SyncRelayTransportStatus.Init;
-            
+
             InitTransportClient();
 
             return true;
@@ -294,7 +309,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 return false;
             }
             Debug.Log("[RelayTransportNetcode] Start Server");
-            
+
             needReconnect = true;
             reconnectRetry = 0;
             _status = SyncRelayTransportStatus.Init;
@@ -329,7 +344,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
             {
                 return;
             }
-            
+
             RelayEvent e = new RelayEvent()
             {
                 LeaveRoomRequest = new LeaveRoomRequest()
@@ -347,7 +362,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
             {
                 return m_playerRtts[m_Player.TransportId] + m_playerRtts[(uint)m_ServerTransportId];
             }
-            
+
             return 0;
         }
 
@@ -379,30 +394,30 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 Debug.LogError("uos app id can not be null. please set uos app id in Inspector of NetworkManager");
                 return false;
             }
-            
+
             if (string.IsNullOrEmpty(RelaySettings.UosAppSecret))
             {
                 Debug.LogError("uos app secret can not be null. please set uos app secret in Inspector of NetworkManager");
                 return false;
             }
-            
+
             if (string.IsNullOrEmpty(m_Player.ID))
             {
                 Debug.LogError("player id can not be null. please call RelayTransportNetcode.SetPlayerData() first");
                 return false;
             }
-            
+
             if (string.IsNullOrEmpty(m_Player.Name))
             {
                 Debug.LogWarning("player name is null");
             }
-            
+
             if (string.IsNullOrEmpty(m_Room.IP))
             {
                 Debug.LogError("room ip can not be null. please call RelayTransportNetcode.SetRoomData() first");
                 return false;
             }
-            
+
             if (string.IsNullOrEmpty(m_Room.ID))
             {
                 Debug.LogError("room id can not be null. please call RelayTransportNetcode.SetRoomData() first");
@@ -462,7 +477,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 TriggerEvent(NetworkEvent.Disconnect, m_ServerTransportId);
             }
         }
-        
+
         private IEnumerator DelayInitTransportClient()
         {
             yield return new WaitForSeconds(1);
@@ -475,7 +490,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
             {
                 m_client.Dispose();
             }
-            
+
             m_client =  RelayTransportFactoryRegistry.Create(
                 m_transportType, OnConnectedTransport, OnDispatchEvent, OnDisconnectedTransport
             );
@@ -496,7 +511,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     if (r.Code == 0)
                     {
                         Debug.Log(String.Format("join room response, response id ( current user sender id ) : {0}", r.Id));
-                        
+
                         m_Room.UpdateWithJoinRoomResponse(r);
                         m_ServerTransportId = r.MasterClientId;
                         m_Player.TransportId = r.Id;
@@ -585,8 +600,22 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     ReceivedMessage r = e.ReceivedMessage;
                     var payload = new ArraySegment<byte>(r.Data.ToByteArray());
                     // Debug.LogFormat("Receive Message from {0} with Size {1}", r.SenderId, payload.Count);
+                    try
+                    {
+                        Debug.Log("解析数据" + NetworkEvent.Data.ToString());
+                        var str = Encoding.UTF8.GetString(payload);
+                        var pluginMsg = JsonUtility.FromJson<PluginMessage>(str);
+                        Debug.Log($"解析成功 {pluginMsg.type}");
 
+                        m_callbacks.OnReceivePluginMessage?.Invoke(pluginMsg);
+                        break;
+                    }
+                    catch (Exception parseFail)
+                    {
+                        Debug.Log("解析失败");
+                    }
                     InvokeOnTransportEvent(NetworkEvent.Data, r.SenderId, payload, Time.realtimeSinceStartup);
+
                     break;
                 }
                 case RelayEvent.ContentOneofCase.UnreliableReceivedMessage:
@@ -602,14 +631,14 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 case RelayEvent.ContentOneofCase.PlayerEnteredRoomEvent:
                 {
                     PlayerEnteredRoomEvent r = e.PlayerEnteredRoomEvent;
-                    
+
                     if (_toBeReplacedPlayers.ContainsKey(r.Player.Id))
                     {
                         _toBeReplacedPlayers.Remove(r.Player.Id);
                         // Debug.Log($"replacing {r.Player.Id}");
                         break;
                     }
-                    
+
                     m_Room.AddPlayer(r.Player);
 
                     if (NetworkManager.IsServer)
@@ -629,7 +658,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                         // Debug.Log($"to be replaced {r.Player.Id}");
                         break;
                     }
-                    
+
                     m_callbacks.OnPlayerLeaveRoom?.Invoke(m_Room.GetPlayer(r.Player.Id));
                     m_Room.RemovePlayer(r.Player);
                     if (NetworkManager.IsServer)
@@ -678,7 +707,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                             Timestamp = r.Timestamp
                         }
                     };
-                    
+
                     m_client?.SendEvent(ee);
                     break;
                 }
@@ -699,7 +728,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     {
                         Debug.Log("Disconnect Player " + r.PlayerId + " Fail. ( " + r.Code + " )");
                     }
-                    
+
                     break;
                 }
                 case RelayEvent.ContentOneofCase.PlayerUpdatedEvent:
@@ -721,7 +750,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     {
                         Debug.Log("Update Player Info " + r.Player.Id + " Fail. ( " + r.Code + " )");
                     }
-                    
+
                     break;
                 }
                 case RelayEvent.ContentOneofCase.RoomCustomPropertiesUpdatedEvent:
@@ -749,7 +778,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                     {
                         Debug.Log("Update Room Custom Properties Fail. ( " + r.Code + " )");
                     }
-                    
+
                     break;
                 }
                 case RelayEvent.ContentOneofCase.TellRttOnlyServerResponse:
@@ -794,7 +823,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 case RelayEvent.ContentOneofCase.CollectRttRequest:
                 {
                     CollectRttRequest r = e.CollectRttRequest;
-                    
+
                     var ee = new RelayEvent()
                     {
                         CollectRttResponse = new CollectRttResponse()
@@ -802,7 +831,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                             Timestamp = r.Timestamp
                         }
                     };
-                    
+
                     m_client?.SendEvent(ee);
                     break;
                 }
@@ -817,7 +846,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                         // Debug.Log($"player {r.PlayerIds[i]} - rtt {r.Rtts[i]}");
                         m_playerRtts[r.PlayerIds[i]] = r.Rtts[i];
                     }
-                    
+
                     break;
                 }
                 default:
@@ -827,7 +856,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 }
             }
         }
-        
+
         private void TriggerEvent(NetworkEvent e, ulong clientId)
         {
             InvokeOnTransportEvent(e,
@@ -840,18 +869,18 @@ namespace Unity.Sync.Relay.Transport.Netcode
         {
             return m_Room;
         }
-        
+
         public RelayPlayer GetPlayerInfo(uint transportId)
         {
             return m_Room.GetPlayer(transportId);
         }
-        
+
         public RelayPlayer GetCurrentPlayer()
         {
             // return m_Player;
             return m_Room.GetPlayer(m_Player.TransportId);
         }
-        
+
         // 更新玩家信息
         // 仅支持通过 TransportId 更新 Name/Properties ( ID和TransportId不支持更新 )
         // 传入的player要包含完整的玩家信息
@@ -872,7 +901,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
             };
             m_client.SendEvent(e);
         }
-        
+
         // 更新房间属性
         // 仅支持更新房间的自定义属性，可将需要修改的属性在 Custom Properties 里维护一份
         public void UpdateRoomCustomProperties(Dictionary<string, string> properties)
@@ -889,7 +918,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
             };
             m_client.SendEvent(e);
         }
-        
+
         public void KickPlayer(uint transportId, string reason = "")
         {
             RelayEvent e = new RelayEvent()
@@ -903,7 +932,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
             };
             m_client.SendEvent(e);
         }
-        
+
         public ulong GetRelayServerRtt()
         {
             if (m_playerRtts.TryGetValue(m_Player.TransportId, out var rtt))
@@ -920,15 +949,15 @@ namespace Unity.Sync.Relay.Transport.Netcode
         }
 
         public void Pause()
-        { 
+        {
             m_client?.Pause();
         }
-    
+
         public void UnPause()
         {
             m_client?.UnPause();
         }
-        
+
         public void SetHeartbeat(uint seconds, Action<uint> callback = null)
         {
             var timeout = seconds;
@@ -936,7 +965,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
             {
                 timeout += clientServerTimeoutDiff;
             }
-            
+
             var traceId = Guid.NewGuid().ToString();
             RelayEvent e = new RelayEvent()
             {
@@ -955,7 +984,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 m_internalCallbacks.Add(traceId, callback);
             }
         }
-        
+
         public void SetInitHeartbeatTimeout(uint seconds)
         {
             if (seconds >= 1 && seconds <= 600)
@@ -973,25 +1002,25 @@ namespace Unity.Sync.Relay.Transport.Netcode
     public class RttUpdater
     {
         private bool _active;
-        
-        private double _interval { get; set; } 
-        
+
+        private double _interval { get; set; }
+
         private DateTime _lastPing { get; set; }
-        
+
         private RelayTransportClient _client { get; set; }
-        
+
         private ulong _rtt { get; set; }
-        
+
         private ulong _relayRtt { get; set; }
 
         // Client到Host之间的Rtt
         public ulong Rtt => _active ? _rtt : 0;
-        
+
         // Client到Relay Server之间的Rtt
         public ulong RelayRtt => _active ? _relayRtt : 0;
 
         private DateTime _centuryBegin = new DateTime(2001, 1, 1);
-        
+
         public void Start(RelayTransportClient client, double interval)
         {
             _active = true;
@@ -1021,7 +1050,7 @@ namespace Unity.Sync.Relay.Transport.Netcode
                         };
                         _client.SendEvent(e);
                     }
-                    
+
                     var ee = new RelayEvent()
                     {
                         TellRttOnlyServerRequest = new TellRttOnlyServerRequest()
@@ -1033,13 +1062,13 @@ namespace Unity.Sync.Relay.Transport.Netcode
                 }
             }
         }
-        
+
         public void Update(ulong timestamp)
         {
             _rtt = GetCurrentMs() - timestamp;
             // Debug.LogFormat("Current Rtt : {0}", _rtt);
         }
-        
+
         public void UpdateRelayRtt(ulong timestamp)
         {
             _relayRtt = GetCurrentMs() - timestamp;

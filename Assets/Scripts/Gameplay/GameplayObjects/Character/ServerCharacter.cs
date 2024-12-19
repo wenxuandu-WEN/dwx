@@ -231,6 +231,7 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             }
         }
         
+
         /// <summary>
         /// RPC to request stop move for this character from a client to a server.
         /// </summary>
@@ -270,6 +271,17 @@ namespace Unity.BossRoom.Gameplay.GameplayObjects.Character
             }
 
             PlayAction(ref data1);
+        }
+        
+        [ServerRpc]
+        public void DropActionServerRpc()
+        {
+            if (NetworkManager.Singleton.SpawnManager.SpawnedObjects.TryGetValue(
+                    HeldNetworkObject.Value, out var heldObject))
+            {
+                heldObject.transform.SetParent(null);
+                HeldNetworkObject.Value = 0;
+            }
         }
 
         // UTILITY AND SPECIAL-PURPOSE RPCs

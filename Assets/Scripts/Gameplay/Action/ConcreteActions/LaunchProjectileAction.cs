@@ -19,9 +19,12 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             if (!serverCharacter.IsServer)
             {
+                serverCharacter.physicsWrapper.Transform.forward = Data.Direction;
+                // Data.Direction = serverCharacter.physicsWrapper.Transform.forward;
                 serverCharacter.RecvDoActionServerRPC(Data);
                 return ActionConclusion.Stop;
             }
+            
             Debug.Log($"launch projectile action on start : isServer = {serverCharacter.IsServer}");
             Debug.Log($"launch projectile direction {Data.Direction}");
             //snap to face the direction we're firing, and then broadcast the animation, which we do immediately.

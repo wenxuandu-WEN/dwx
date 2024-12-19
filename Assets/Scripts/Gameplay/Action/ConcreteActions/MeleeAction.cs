@@ -39,7 +39,6 @@ namespace Unity.BossRoom.Gameplay.Actions
         {
             // Debug.Log("melee action on start");
             ulong target = (Data.TargetIds != null && Data.TargetIds.Length > 0) ? Data.TargetIds[0] : serverCharacter.TargetId.Value;
-            // Debug.Log($"target {target}");
             IDamageable foe = DetectFoe(serverCharacter, target);
             if (foe != null)
             {
@@ -49,6 +48,7 @@ namespace Unity.BossRoom.Gameplay.Actions
             
             // Debug.Log($"melee action data direction : {Data.Direction}");
             // snap to face the right direction
+            Debug.Log($"Data.Direction : {Data.Direction}; Is Zero : {Data.Direction == Vector3.zero}");
             if (Data.Direction != Vector3.zero)
             {
                 serverCharacter.physicsWrapper.Transform.forward = Data.Direction;

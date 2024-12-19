@@ -335,6 +335,7 @@ namespace Unity.BossRoom.Gameplay.UserInput
         /// <param name="targetId">(optional) Pass in a specific networkID to target for this action</param>
         void PerformSkill(ActionID actionID, SkillTriggerStyle triggerStyle, ulong targetId = 0)
         {
+            // Debug.Log($"perform skill action {actionID}");
             Transform hitTransform = null;
 
             if (targetId != 0)
@@ -368,6 +369,8 @@ namespace Unity.BossRoom.Gameplay.UserInput
 
                 hitTransform = networkedHitIndex >= 0 ? k_CachedHit[networkedHitIndex].transform : null;
             }
+            
+            // Debug.Log($"hit transform null : {hitTransform == null}");
 
             if (GetActionRequestForTarget(hitTransform, actionID, triggerStyle, out ActionRequestData playerAction))
             {
@@ -378,13 +381,20 @@ namespace Unity.BossRoom.Gameplay.UserInput
             }
             else if (!GameDataSource.Instance.GetActionPrototypeByID(actionID).IsGeneralTargetAction)
             {
-                Debug.Log($"perform skill");
+                // Debug.Log($"not general target action");
                 // clicked on nothing... perform an "untargeted" attack on the spot they clicked on.
                 // (Different Actions will deal with this differently. For some, like archer arrows, this will fire an arrow
                 // in the desired direction. For others, like mage's bolts, this will fire a "miss" projectile at the spot clicked on.)
 
                 var data = new ActionRequestData();
-                PopulateSkillRequest(k_CachedHit[0].point, actionID, ref data);
+                if (hitTransform == null)
+                {
+                    PopulateSkillRequest(m_PhysicsWrapper.Transform.position, actionID, ref data);
+                }
+                else
+                {
+                    PopulateSkillRequest(k_CachedHit[0].point, actionID, ref data);
+                }
 
                 SendInput(data);
             }
